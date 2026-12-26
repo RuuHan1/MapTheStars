@@ -66,6 +66,8 @@ public class MapInputHandler : MonoBehaviour
     public bool TryScreenToMapWorld(Vector2 screenPos, out Vector2 worldPos)
     {
         worldPos = Vector2.zero;
+        if (_mapRectTransform == null || !_mapRectTransform.gameObject.activeInHierarchy)
+            return false;
 
         if (!RectTransformUtility.RectangleContainsScreenPoint(_mapRectTransform, screenPos, _uiCamera))
             return false;

@@ -22,6 +22,7 @@ public class ConstellationConnector : MonoBehaviour
 
     private int _currentZoomLevel = 1;
     private int _startStarId = -1;
+    private int _completedCount;
 
     private void OnEnable()
     {
@@ -39,6 +40,7 @@ public class ConstellationConnector : MonoBehaviour
 
     private void Start()
     {
+        GameEvents.RaiseConstellationProgressChanged(0, _skyGenerator.Constellations.Count);
         if (_previewLine != null) _previewLine.enabled = false;
     }
 
@@ -154,14 +156,22 @@ public class ConstellationConnector : MonoBehaviour
         // Geçerli yeni bağlantı
         constellation.ConnectedEdges.Add((idA, idB));
         SpawnPermanentLine(starA.Position, starB.Position);
-        Debug.Log($"Connected Star #{idA} <-> Star #{idB}");
 
         if (!constellation.IsCompleted && constellation.ConnectedEdges.Count >= constellation.RequiredEdges.Count)
         {
             constellation.IsCompleted = true;
+            _completedCount++;
+
             _resourceManager.ModifyWealth(_constellationRewardWealth);
             _resourceManager.ModifyCredibility(_constellationRewardCredibility);
-            Debug.Log($"CONSTELLATION #{constellation.Id} COMPLETED!");
+
+            int total = _skyGenerator.Constellations.Count;
+            GameEvents.RaiseConstellationProgressChanged(_completedCount, total);
+
+            if (_completedCount >= total)
+            {
+                GameEvents.RaiseGameWon();
+            }
         }
     }
 

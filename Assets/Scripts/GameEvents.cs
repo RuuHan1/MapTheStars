@@ -8,7 +8,8 @@ public static class GameEvents
     public static event Action<int, int> OnResourcesChanged;
     public static event Action<CelestialBodyData> OnBodyDiscovered;
     public static event Action<string> OnGameOver;
-
+    public static event Action<int, int> OnConstellationProgressChanged;
+    public static event Action OnGameWon;
     public static void RaiseZoomChanged(int currentZoom, int maxUnlockedZoom)
         => OnZoomChanged?.Invoke(currentZoom, maxUnlockedZoom);
 
@@ -23,4 +24,9 @@ public static class GameEvents
 
     public static void RaiseGameOver(string reason)
         => OnGameOver?.Invoke(reason);
+    public static void RaiseConstellationProgressChanged(int completed, int total)
+        => OnConstellationProgressChanged?.Invoke(completed, total);
+
+    public static void RaiseGameWon()
+        => OnGameWon?.Invoke();
 }
