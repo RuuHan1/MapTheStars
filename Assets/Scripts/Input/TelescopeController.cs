@@ -14,10 +14,14 @@ public class TelescopeController : MonoBehaviour
     [Header("Zoom Settings")]
     [SerializeField] private float[] _zoomOrthoSizes = { 10f, 6f, 3.5f, 2f };
     [SerializeField] private int _maxUnlockedZoom = 1;
+    [Header("Drag Area")]
+    [SerializeField] private RectTransform _telescopeRectTransform;
+    [SerializeField] private Camera _uiCamera;
+    private bool _isDraggingTelescope;
+    private bool _wasRightClickHeld;
 
     private int _currentZoomLevel = 1;
     private bool _isDragging;
-
     private void OnEnable()
     {
         _inputHandler.OnZoom += HandleZoom;
@@ -43,6 +47,7 @@ public class TelescopeController : MonoBehaviour
 
     private void HandleKeyboardPan()
     {
+
         Vector2 panInput = _inputHandler.PanInput;
         if (panInput.sqrMagnitude < 0.001f) return;
 
@@ -63,7 +68,18 @@ public class TelescopeController : MonoBehaviour
         MoveCamera(move);
     }
 
-    private void HandleDragChanged(bool isDragging) => _isDragging = isDragging;
+    private void HandleDragChanged(bool isDragging)
+    {
+        if (isDragging)
+        {
+            // Sadece teleskop dairesinin içindeyse sürüklemeyi başlat
+            _isDragging = IsPointerOverTelescope(_inputHandler.PointerPosition);
+        }
+        else
+        {
+            _isDragging = false;
+        }
+    }
 
     private void HandleZoom(float scrollY)
     {
@@ -102,5 +118,22 @@ public class TelescopeController : MonoBehaviour
             _maxUnlockedZoom++;
             GameEvents.RaiseZoomChanged(_currentZoomLevel, _maxUnlockedZoom);
         }
+    }
+    private bool IsPointerOverTelescope(Vector2 screenPos)
+    {
+        if (_telescopeRectTransform == null) return true;
+
+        if (!RectTransformUtility.RectangleContainsScreenPoint(_telescopeRectTransform, screenPos, _uiCamera))
+            return false;
+
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_telescopeRectTransform, screenPos, _uiCamera, out Vector2 localPoint))
+            return false;
+
+        Rect rect = _telescopeRectTransform.rect;
+        float normX = (localPoint.x - rect.x) / rect.width;
+        float normY = (localPoint.y - rect.y) / rect.height;
+
+        Vector2 centered = new Vector2(normX - 0.5f, normY - 0.5f);
+        return centered.sqrMagnitude <= 0.25f;
     }
 }

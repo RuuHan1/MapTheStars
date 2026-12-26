@@ -12,7 +12,7 @@ public class InputHandler : MonoBehaviour
     // Event tanımlarına ekle:
     public event Action<Vector2> OnLeftDown;
     public event Action<Vector2> OnLeftUp;
-
+    public event Action<Vector2> OnRightDown;
 
 
 
@@ -32,9 +32,10 @@ public class InputHandler : MonoBehaviour
         _input.Gameplay.Zoom.performed += HandleZoom;
         _input.Gameplay.Drag.started += HandleDragStarted;
         _input.Gameplay.Drag.canceled += HandleDragCanceled;
-        _input.Gameplay.Click.performed += HandleClick;
+        _input.Gameplay.Click.performed += HandleRightClick;
         _input.Gameplay.Click.started += HandleLeftDown;
         _input.Gameplay.Click.canceled += HandleLeftUp;
+        _input.Gameplay.RightClick.started += HandleRightDown;
         EnableGameplayInput();
     }
 
@@ -45,9 +46,15 @@ public class InputHandler : MonoBehaviour
         _input.Gameplay.Zoom.performed -= HandleZoom;
         _input.Gameplay.Drag.started -= HandleDragStarted;
         _input.Gameplay.Drag.canceled -= HandleDragCanceled;
-        _input.Gameplay.Click.performed -= HandleClick;
+        _input.Gameplay.Click.performed -= HandleRightClick;
         _input.Gameplay.Click.started -= HandleLeftDown;
         _input.Gameplay.Click.canceled -= HandleLeftUp;
+        _input.Gameplay.RightClick.started -= HandleRightDown;
+    }
+
+    private void HandleRightDown(InputAction.CallbackContext context)
+    {
+        OnRightDown?.Invoke(PointerPosition);
     }
 
     private void OnDestroy()
@@ -71,7 +78,7 @@ public class InputHandler : MonoBehaviour
     private void HandleDragCanceled(InputAction.CallbackContext ctx) => OnDragChanged?.Invoke(false);
     private void HandleLeftDown(InputAction.CallbackContext ctx) => OnLeftDown?.Invoke(PointerPosition);
     private void HandleLeftUp(InputAction.CallbackContext ctx) => OnLeftUp?.Invoke(PointerPosition);
-    private void HandleClick(InputAction.CallbackContext ctx)
+    private void HandleRightClick(InputAction.CallbackContext ctx)
     {
         OnClick?.Invoke(PointerPosition);
     }

@@ -17,6 +17,9 @@ public class DiscoveryManager : MonoBehaviour
     [SerializeField] private int _starRewardWealth = 15;
     [SerializeField] private int _missCredibilityPenalty = 15;
 
+    [SerializeField] private GameObject _discoveredCometPrefab;
+    [SerializeField] private GameObject _discoveredMeteorPrefab;
+
     [SerializeField] private MovingBodySpawner _movingBodySpawner;
     [SerializeField] private GameObject _discoveredPlanetPrefab;
 
@@ -52,7 +55,7 @@ public class DiscoveryManager : MonoBehaviour
         // Zoom arttıkça arama yarıçapı ekran boyutuna orantılı daralır
         float searchRadius = _baseSearchRadius / _currentZoomLevel;
         float searchRadiusSqr = searchRadius * searchRadius;
-        if (_movingBodySpawner != null && _movingBodySpawner.TryCatchAt(worldPos, searchRadius * 1.25f, _currentZoomLevel, out BodyType caughtType, out Vector2 caughtPos))
+        if (_movingBodySpawner != null && _movingBodySpawner.TryCatchAt(worldPos, searchRadius * 1.25f, _currentZoomLevel, _discoveredCometPrefab, _discoveredMeteorPrefab, out BodyType caughtType, out Vector2 caughtPos))
         {
             _resourceManager.ModifyWealth(-_markCost);
             SpawnFeedbackRing(caughtPos, searchRadius, Color.cyan);
@@ -145,5 +148,9 @@ public class DiscoveryManager : MonoBehaviour
             Instantiate(_discoveredStarPrefab, bodies[firstStarId].Position, Quaternion.identity, _mapParent);
             Debug.Log($"Revealed Starter Star #{firstStarId} (Constellation: {constellations[i].Id})");
         }
+    }
+    public void UpgradeSearchRadius(float bonus)
+    {
+        _baseSearchRadius += bonus;
     }
 }

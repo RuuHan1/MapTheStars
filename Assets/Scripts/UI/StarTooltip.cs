@@ -15,7 +15,9 @@ public class StarTooltip : MonoBehaviour
 
     [Header("Settings")]
     [SerializeField] private float _baseHoverRadius = 0.8f;
-
+    
+    [SerializeField]
+    private MovingBodySpawner _movingBodySpawner;
     private int _currentZoomLevel = 1;
 
     private void OnEnable()
@@ -44,7 +46,20 @@ public class StarTooltip : MonoBehaviour
             Hide();
             return;
         }
-
+        float hoverRadius = _baseHoverRadius / _currentZoomLevel;
+        if (_movingBodySpawner != null)
+        {
+            MovingBody moving = _movingBodySpawner.FindDiscoveredAt(worldPos, hoverRadius);
+            if (moving != null)
+            {
+                _tooltipText.text = moving.Type == BodyType.Meteor
+                    ? $"Meteor #{moving.Id}\nFast-Moving Object"
+                    : $"Comet #{moving.Id}\nOrbital Object";
+                _tooltipPanel.gameObject.SetActive(true);
+                _tooltipPanel.position = screenPos + _screenOffset;
+                return;
+            }
+        }
         int hoveredId = FindDiscoveredStarAt(worldPos);
         if (hoveredId == -1)
         {
@@ -97,7 +112,6 @@ public class StarTooltip : MonoBehaviour
 
             _tooltipText.text = $"Constellation #{c.Id + 1}\nLinks: {currentLinks}/{requiredLinks}";
         }
-        Debug.Log($"Hover Star #{starId} | Discovered: {body.IsDiscovered}");
         _tooltipPanel.gameObject.SetActive(true);
         _tooltipPanel.position = screenPos + _screenOffset;
     }
