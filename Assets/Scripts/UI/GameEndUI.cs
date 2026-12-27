@@ -74,6 +74,8 @@ public class GameEndUI : MonoBehaviour
 
     private void RestartGame()
     {
+        GameSounds.Play(SfxType.ButtonClick);
+        GameSounds.PlayMusic(MusicType.MainTheme);
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

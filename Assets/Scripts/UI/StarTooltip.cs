@@ -12,6 +12,7 @@ public class StarTooltip : MonoBehaviour
     [SerializeField] private RectTransform _tooltipPanel;
     [SerializeField] private TMP_Text _tooltipText;
     [SerializeField] private Vector2 _screenOffset = new Vector2(15f, -15f);
+    //[SerializeField] private Vector2 _offset = new Vector2(0f, 24f);
 
     [Header("Settings")]
     [SerializeField] private float _baseHoverRadius = 0.8f;
@@ -57,6 +58,7 @@ public class StarTooltip : MonoBehaviour
                     : $"Comet #{moving.Id}\nOrbital Object";
                 _tooltipPanel.gameObject.SetActive(true);
                 _tooltipPanel.position = screenPos + _screenOffset;
+                //_tooltipPanel.position = _inputHandler.PointerPosition + _offset;
                 return;
             }
         }

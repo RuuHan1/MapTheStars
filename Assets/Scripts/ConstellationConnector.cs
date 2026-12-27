@@ -156,6 +156,8 @@ public class ConstellationConnector : MonoBehaviour
         // Geçerli yeni bağlantı
         constellation.ConnectedEdges.Add((idA, idB));
         SpawnPermanentLine(starA.Position, starB.Position);
+        float pitch = Mathf.Clamp(1f + (constellation.ConnectedEdges.Count - 1) * 0.08f, 1f, 1.5f);
+        GameSounds.PlayPitched(SfxType.LinkConnect, pitch);
 
         if (!constellation.IsCompleted && constellation.ConnectedEdges.Count >= constellation.RequiredEdges.Count)
         {
@@ -167,7 +169,7 @@ public class ConstellationConnector : MonoBehaviour
 
             int total = _skyGenerator.Constellations.Count;
             GameEvents.RaiseConstellationProgressChanged(_completedCount, total);
-
+            FloatingTextManager.Show($"+{_constellationRewardWealth} W  +{_constellationRewardCredibility} C", Color.green);
             if (_completedCount >= total)
             {
                 GameEvents.RaiseGameWon();
@@ -178,6 +180,8 @@ public class ConstellationConnector : MonoBehaviour
     private void FailConnection()
     {
         _resourceManager.ModifyCredibility(-_wrongConnectionPenalty);
+        GameSounds.Play(SfxType.LinkFail);
+        FloatingTextManager.Show($"-{_wrongConnectionPenalty} C", Color.red);
         Debug.Log("Wrong connection! Credibility lost.");
     }
 

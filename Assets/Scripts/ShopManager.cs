@@ -67,6 +67,7 @@ public class ShopManager : MonoBehaviour
         _zoomLevelIndex++;
         _resourceManager.ModifyWealth(-cost);
         _telescopeController.UnlockNextZoom();
+        GameSounds.Play(SfxType.ShopBuy);
         RefreshUI(_resourceManager.Wealth);
     }
 
@@ -80,6 +81,7 @@ public class ShopManager : MonoBehaviour
         _radiusLevelIndex++;
         _resourceManager.ModifyWealth(-cost);
         _discoveryManager.UpgradeSearchRadius(_radiusBonusPerLevel);
+        GameSounds.Play(SfxType.ShopBuy);
         RefreshUI(_resourceManager.Wealth);
     }
 
@@ -89,6 +91,7 @@ public class ShopManager : MonoBehaviour
 
         _resourceManager.ModifyWealth(-_credibilityCost);
         _resourceManager.ModifyCredibility(_credibilityRestoreAmount);
+        GameSounds.Play(SfxType.ShopBuy);
         RefreshUI(_resourceManager.Wealth);
     }
 

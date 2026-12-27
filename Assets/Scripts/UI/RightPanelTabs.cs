@@ -42,6 +42,7 @@ public class RightPanelTabs : MonoBehaviour
 
     private void SetActiveTab(int index)
     {
+        GameSounds.Play(SfxType.ButtonClick);
         _mapContent.SetActive(index == 0);
         _shopContent.SetActive(index == 1);
         _controlsContent.SetActive(index == 2);

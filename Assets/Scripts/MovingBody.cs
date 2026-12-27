@@ -11,7 +11,13 @@ public class MovingBody : MonoBehaviour
     private Vector2 _velocity;
     private Vector2 _worldBounds;
     private float _remainingLife;
+    private TrailRenderer _trailRenderer;
 
+    private void Awake()
+    {
+        _trailRenderer = GetComponent<TrailRenderer>();
+
+    }
     public void Init(int id, BodyType type, Vector2 velocity, int minZoomLevel, int currentZoom, Vector2 worldBounds)
     {
         Id = id;
@@ -23,7 +29,6 @@ public class MovingBody : MonoBehaviour
 
         float angle = Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg;
         transform.rotation = Quaternion.Euler(0f, 0f, angle);
-
         UpdateVisibility(currentZoom);
     }
 
@@ -41,15 +46,34 @@ public class MovingBody : MonoBehaviour
     public void Tick(float dt)
     {
         Vector3 pos = transform.position + (Vector3)(_velocity * dt);
+        bool wrapped = false;
 
-        // Harita sınırından çıkarsa karşı taraftan geri girsin
-        if (pos.x > _worldBounds.x) pos.x = -_worldBounds.x;
-        else if (pos.x < -_worldBounds.x) pos.x = _worldBounds.x;
+        if (pos.x > _worldBounds.x)
+        {
+            pos.x = -_worldBounds.x;
+            wrapped = true;
+        }
+        else if (pos.x < -_worldBounds.x)
+        {
+            pos.x = _worldBounds.x;
+            wrapped = true;
+        }
 
-        if (pos.y > _worldBounds.y) pos.y = -_worldBounds.y;
-        else if (pos.y < -_worldBounds.y) pos.y = _worldBounds.y;
+        if (pos.y > _worldBounds.y)
+        {
+            pos.y = -_worldBounds.y;
+            wrapped = true;
+        }
+        else if (pos.y < -_worldBounds.y)
+        {
+            pos.y = _worldBounds.y;
+            wrapped = true;
+        }
 
         transform.position = pos;
+
+        if (wrapped && _trailRenderer != null)
+            _trailRenderer.Clear();
     }
     public void MarkDiscovered(GameObject mapIconPrefab)
     {
