@@ -195,7 +195,6 @@ public class ConstellationConnector : MonoBehaviour
         _resourceManager.ModifyCredibility(-_wrongConnectionPenalty);
         GameSounds.Play(SfxType.LinkFail);
         FloatingTextManager.Show($"-{_wrongConnectionPenalty} C", Color.red);
-        Debug.Log("Wrong connection! Credibility lost.");
     }
 
     private void SpawnPermanentLine(Vector2 posA, Vector2 posB)

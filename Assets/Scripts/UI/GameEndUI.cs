@@ -7,6 +7,7 @@ public class GameEndUI : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private InputHandler _inputHandler;
+    [SerializeField] private Camera _endMapCamera;
 
     [Header("Top Bar")]
     [SerializeField] private TMP_Text _constellationCounterText;
@@ -74,18 +75,20 @@ public class GameEndUI : MonoBehaviour
         if (_titleText != null) _titleText.text = title;
         if (_reasonText != null) _reasonText.text = reason;
         if (_endPanel != null) _endPanel.SetActive(true);
-        if (_telescopeController != null)
-            _telescopeController.enabled = false;
+        //if (_telescopeController != null)
+        //    _telescopeController.enabled = false;
 
-        if (_mapCamera != null)
-        {
-            _mapCamera.transform.position = new Vector3(0f, 0f, _mapCamera.transform.position.z);
+        //if (_mapCamera != null)
+        //{
+        //    _mapCamera.transform.position = new Vector3(0f, 0f, _mapCamera.transform.position.z);
 
-            // Haritanın hem yatay hem dikey olarak tamamen sığacağı orthographicSize
-            float requiredSize = Mathf.Max(_worldBounds.y, _worldBounds.x / _mapCamera.aspect);
-            _mapCamera.orthographicSize = requiredSize;
-            _mapCamera.Render();
-        }
+        //    // Haritanın hem yatay hem dikey olarak tamamen sığacağı orthographicSize
+        //    float requiredSize = Mathf.Max(_worldBounds.y, _worldBounds.x / _mapCamera.aspect);
+        //    _mapCamera.orthographicSize = requiredSize;
+        //    _mapCamera.Render();
+        //}
+        if (_endMapCamera != null)
+            _endMapCamera.Render();
     }
 
     private void RestartGame()
