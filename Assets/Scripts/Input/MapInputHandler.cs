@@ -48,7 +48,6 @@ public class MapInputHandler : MonoBehaviour
         Vector3 worldPoint = _mapCamera.ViewportToWorldPoint(viewportPoint);
 
         Vector2 worldPos2D = new Vector2(worldPoint.x, worldPoint.y);
-        Debug.Log($"Map Clicked -> World Pos: {worldPos2D}");
         GameEvents.RaiseMapClicked(worldPos2D);
     }
     private void HandleLeftDown(Vector2 screenPos)

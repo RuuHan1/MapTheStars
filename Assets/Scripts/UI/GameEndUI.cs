@@ -17,6 +17,10 @@ public class GameEndUI : MonoBehaviour
     [SerializeField] private TMP_Text _reasonText;
     [SerializeField] private Button _restartButton;
 
+    [Header("End Map Preview")]
+    [SerializeField] private Camera _mapCamera;
+    [SerializeField] private MonoBehaviour _telescopeController; // Kamerayı geri çekmesini engellemek için
+    [SerializeField] private Vector2 _worldBounds = new Vector2(10f, 10f); // SkyGenerator / MovingBodySpawner ile aynı sınır
     private bool _isGameEnded;
 
     private void OnEnable()
@@ -70,6 +74,18 @@ public class GameEndUI : MonoBehaviour
         if (_titleText != null) _titleText.text = title;
         if (_reasonText != null) _reasonText.text = reason;
         if (_endPanel != null) _endPanel.SetActive(true);
+        if (_telescopeController != null)
+            _telescopeController.enabled = false;
+
+        if (_mapCamera != null)
+        {
+            _mapCamera.transform.position = new Vector3(0f, 0f, _mapCamera.transform.position.z);
+
+            // Haritanın hem yatay hem dikey olarak tamamen sığacağı orthographicSize
+            float requiredSize = Mathf.Max(_worldBounds.y, _worldBounds.x / _mapCamera.aspect);
+            _mapCamera.orthographicSize = requiredSize;
+            _mapCamera.Render();
+        }
     }
 
     private void RestartGame()

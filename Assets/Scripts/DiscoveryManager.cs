@@ -63,14 +63,12 @@ public class DiscoveryManager : MonoBehaviour
             if (caughtType == BodyType.Comet)
             {
                 _resourceManager.ModifyWealth(_cometRewardWealth);
-                Debug.Log("Caught a Comet!");
                 FloatingTextManager.Show($"+{_cometRewardWealth} W", Color.cyan);
             }
             else if (caughtType == BodyType.Meteor)
             {
                 _resourceManager.ModifyWealth(_meteorRewardWealth);
                 _resourceManager.ModifyCredibility(_meteorRewardCredibility);
-                Debug.Log("Caught a Meteor!");
                 FloatingTextManager.Show($"+{_meteorRewardWealth} W  +{_meteorRewardCredibility} C", Color.cyan);
             }
             GameSounds.Play(SfxType.DiscoverSpecial);
@@ -109,7 +107,6 @@ public class DiscoveryManager : MonoBehaviour
             int reward = discovered.Type == BodyType.Planet ? _planetRewardWealth : _starRewardWealth;
             _resourceManager.ModifyWealth(reward);
             GameEvents.RaiseBodyDiscovered(discovered);
-            Debug.Log($"Discovered Star #{discovered.Id} (Constellation: {discovered.ConstellationId})");
             FloatingTextManager.Show($"+{reward} W", Color.yellow);
         }
         else
@@ -117,7 +114,6 @@ public class DiscoveryManager : MonoBehaviour
             // Boş tıklama
             SpawnFeedbackRing(worldPos, searchRadius, Color.red);
             _resourceManager.ModifyCredibility(-_missCredibilityPenalty);
-            Debug.Log("Miss! Nothing there.");
             GameSounds.Play(SfxType.DiscoveryMiss);
             FloatingTextManager.Show($"-{_missCredibilityPenalty} C", Color.red);
         }
@@ -152,7 +148,6 @@ public class DiscoveryManager : MonoBehaviour
 
             bodies[firstStarId].IsDiscovered = true;
             Instantiate(_discoveredStarPrefab, bodies[firstStarId].Position, Quaternion.identity, _mapParent);
-            Debug.Log($"Revealed Starter Star #{firstStarId} (Constellation: {constellations[i].Id})");
         }
     }
     public void UpgradeSearchRadius(float bonus)

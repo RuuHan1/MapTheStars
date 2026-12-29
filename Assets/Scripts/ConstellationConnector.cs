@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class ConstellationConnector : MonoBehaviour
@@ -9,10 +10,11 @@ public class ConstellationConnector : MonoBehaviour
     [SerializeField] private DiscoveryManager _discoveryManager;
     [SerializeField] private ResourceManager _resourceManager;
     [SerializeField] private Transform _mapParent;
-
+    [SerializeField] private TutorialManager _tutorialManager;
     [Header("Line Visuals (DiscoveredMap Layer)")]
     [SerializeField] private LineRenderer _previewLine;
     [SerializeField] private LineRenderer _permanentLinePrefab;
+    [SerializeField] private ConstellationFlyEffect _flyEffect;
 
     [Header("Settings")]
     [SerializeField] private float _baseGrabRadius = 0.8f;
@@ -158,10 +160,21 @@ public class ConstellationConnector : MonoBehaviour
         SpawnPermanentLine(starA.Position, starB.Position);
         float pitch = Mathf.Clamp(1f + (constellation.ConnectedEdges.Count - 1) * 0.08f, 1f, 1.5f);
         GameSounds.PlayPitched(SfxType.LinkConnect, pitch);
-
+        _tutorialManager.CompleteStep(2, 0.5f);
         if (!constellation.IsCompleted && constellation.ConnectedEdges.Count >= constellation.RequiredEdges.Count)
         {
             constellation.IsCompleted = true;
+            var starPositions = new List<Vector2>();
+            for (int i = 0; i < constellation.StarIds.Count; i++)
+                starPositions.Add(_skyGenerator.Bodies[constellation.StarIds[i]].Position);
+
+            var edgePositions = new List<(Vector2 a, Vector2 b)>();
+            for (int i = 0; i < constellation.ConnectedEdges.Count; i++)
+            {
+                var edge = constellation.ConnectedEdges[i];
+                edgePositions.Add((_skyGenerator.Bodies[edge.a].Position, _skyGenerator.Bodies[edge.b].Position));
+            }
+            _flyEffect.Play(starPositions, edgePositions);
             _completedCount++;
 
             _resourceManager.ModifyWealth(_constellationRewardWealth);

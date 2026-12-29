@@ -20,6 +20,7 @@ public class MovingBodySpawner : MonoBehaviour
     [SerializeField] private float _cometSpeed = 1.8f;
     [SerializeField] private float _meteorSpeed = 5.5f;
 
+    private readonly Queue<MovingBody> _discoveredBodies = new Queue<MovingBody>();
     private readonly List<MovingBody> _activeBodies = new List<MovingBody>();
     private float _spawnTimer;
     private int _currentZoomLevel = 1;
@@ -100,6 +101,20 @@ public class MovingBodySpawner : MonoBehaviour
 
                 GameObject icon = body.Type == BodyType.Meteor ? meteorMapIcon : cometMapIcon;
                 body.MarkDiscovered(icon);
+                _discoveredBodies.Enqueue(body);
+
+                // 8 tanesi de keşfedildiyse ilkini silip yerine keşfedilmemiş yeni bir tane üret
+                if (_discoveredBodies.Count >= _maxActiveBodies)
+                {
+                    MovingBody oldest = _discoveredBodies.Dequeue();
+                    if (oldest != null)
+                    {
+                        _activeBodies.Remove(oldest);
+                        Destroy(oldest.gameObject);
+                    }
+                    SpawnRandomBody();
+                }
+
                 return true;
             }
         }

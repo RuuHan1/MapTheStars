@@ -6,6 +6,7 @@ public class TelescopeController : MonoBehaviour
     [SerializeField] private InputHandler _inputHandler;
     [SerializeField] private Camera _telescopeCamera;
     [SerializeField] private Camera _mapCamera;
+    [SerializeField] private TutorialManager _tutorialManager;
 
     [Header("Movement")]
     [SerializeField] private float _panSpeed = 10f;
@@ -98,6 +99,7 @@ public class TelescopeController : MonoBehaviour
         pos.x = Mathf.Clamp(pos.x, -_worldBounds.x, _worldBounds.x);
         pos.y = Mathf.Clamp(pos.y, -_worldBounds.y, _worldBounds.y);
         transform.position = pos;
+        _tutorialManager.CompleteStep(0,2f);//tutorial step 0 complete after 1 second delay
     }
 
     private void ApplyZoom(int zoomLevel)

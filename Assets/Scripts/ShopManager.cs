@@ -36,6 +36,8 @@ public class ShopManager : MonoBehaviour
         _zoomUpgradeBtn.onClick.AddListener(BuyZoomUpgrade);
         _radiusUpgradeBtn.onClick.AddListener(BuyRadiusUpgrade);
         _credibilityBtn.onClick.AddListener(BuyCredibility);
+        if (_resourceManager != null)
+            RefreshUI(_resourceManager.Wealth);
     }
 
     private void OnDisable()
@@ -62,7 +64,7 @@ public class ShopManager : MonoBehaviour
         if (_zoomLevelIndex >= _zoomUpgradeCosts.Length) return;
 
         int cost = _zoomUpgradeCosts[_zoomLevelIndex];
-        if (!_resourceManager.CanAfford(cost)) return;
+        if (!CanSafelyAfford(cost)) return;
 
         _zoomLevelIndex++;
         _resourceManager.ModifyWealth(-cost);
@@ -76,7 +78,7 @@ public class ShopManager : MonoBehaviour
         if (_radiusLevelIndex >= _radiusUpgradeCosts.Length) return;
 
         int cost = _radiusUpgradeCosts[_radiusLevelIndex];
-        if (!_resourceManager.CanAfford(cost)) return;
+        if (!CanSafelyAfford(cost)) return;
 
         _radiusLevelIndex++;
         _resourceManager.ModifyWealth(-cost);
@@ -87,7 +89,7 @@ public class ShopManager : MonoBehaviour
 
     private void BuyCredibility()
     {
-        if (!_resourceManager.CanAfford(_credibilityCost)) return;
+        if (!CanSafelyAfford(_credibilityCost)) return;
 
         _resourceManager.ModifyWealth(-_credibilityCost);
         _resourceManager.ModifyCredibility(_credibilityRestoreAmount);
@@ -102,7 +104,7 @@ public class ShopManager : MonoBehaviour
         {
             int cost = _zoomUpgradeCosts[_zoomLevelIndex];
             _zoomUpgradeText.text = $"Unlock {_zoomLevelIndex + 2}x Zoom\n({cost} W)";
-            _zoomUpgradeBtn.interactable = currentWealth >= cost;
+            _zoomUpgradeBtn.interactable = currentWealth > cost;
         }
         else
         {
@@ -115,7 +117,7 @@ public class ShopManager : MonoBehaviour
         {
             int cost = _radiusUpgradeCosts[_radiusLevelIndex];
             _radiusUpgradeText.text = $"Wider Lens (+{_radiusBonusPerLevel})\n({cost} W)";
-            _radiusUpgradeBtn.interactable = currentWealth >= cost;
+            _radiusUpgradeBtn.interactable = currentWealth > cost;
         }
         else
         {
@@ -125,6 +127,10 @@ public class ShopManager : MonoBehaviour
 
         // Credibility Restore
         _credibilityBtnText.text = $"+{_credibilityRestoreAmount} Credibility\n({_credibilityCost} W)";
-        _credibilityBtn.interactable = currentWealth >= _credibilityCost;
+        _credibilityBtn.interactable = currentWealth > _credibilityCost;
+    }
+    private bool CanSafelyAfford(int cost)
+    {
+        return _resourceManager.Wealth > cost;
     }
 }
